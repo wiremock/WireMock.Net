@@ -1,9 +1,6 @@
 // Copyright © WireMock.Net
 
-using System;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
-using System.Linq;
 using System.Text;
 using MimeKit;
 using Stef.Validation;
@@ -27,45 +24,35 @@ internal class MimeKitUtils : IMimeKitUtils
     {
         Guard.NotNull(requestMessage);
 
-        if (requestMessage.BodyData != null &&
-            requestMessage.Headers?.TryGetValue(HttpKnownHeaderNames.ContentType, out var contentTypeHeader) == true &&
-            StartsWithMultiPart(contentTypeHeader)
-        )
+        if (!requestMessage.TryGetMultipartMimeHeader(out var contentTypeHeader))
         {
-            byte[] bytes;
-
-            switch (requestMessage.BodyData?.DetectedBodyType)
-            {
-                // If the body is bytes, use the BodyAsBytes to match on.
-                case BodyType.Bytes:
-                    bytes = requestMessage.BodyData.BodyAsBytes!;
-                    break;
-
-                // If the body is a String or MultiPart, use the BodyAsString to match on.
-                case BodyType.String or BodyType.MultiPart:
-                    bytes = Encoding.UTF8.GetBytes(requestMessage.BodyData.BodyAsString!);
-                    break;
-
-                // Else return false.
-                default:
-                    mimeMessageData = null;
-                    return false;
-            }
-
-            var fixedBytes = PrependContentTypeHeader(bytes, contentTypeHeader[0]);
-
-            mimeMessageData = LoadFromStream(new MemoryStream(fixedBytes));
-            return true;
+            mimeMessageData = null;
+            return false;
         }
 
-        mimeMessageData = null;
-        return false;
-    }
+        byte[] bytes;
+        switch (requestMessage.BodyData?.DetectedBodyType)
+        {
+            // If the body is bytes, use the BodyAsBytes to match on.
+            case BodyType.Bytes:
+                bytes = requestMessage.BodyData.BodyAsBytes!;
+                break;
 
+            // If the body is a String or MultiPart, use the BodyAsString to match on.
+            case BodyType.String or BodyType.MultiPart:
+                bytes = Encoding.UTF8.GetBytes(requestMessage.BodyData.BodyAsString!);
+                break;
 
-    private static bool StartsWithMultiPart(WireMockList<string> contentTypeHeader)
-    {
-        return contentTypeHeader.Any(ct => ct.TrimStart().StartsWith("multipart/", StringComparison.OrdinalIgnoreCase));
+            // Else return false.
+            default:
+                mimeMessageData = null;
+                return false;
+        }
+
+        var fixedBytes = PrependContentTypeHeader(bytes, contentTypeHeader[0]);
+
+        mimeMessageData = LoadFromStream(new MemoryStream(fixedBytes));
+        return true;
     }
 
     /// <summary>
