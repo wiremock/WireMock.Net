@@ -34,6 +34,36 @@ public class WireMockServerSettingsParserTests
     }
 
     [Fact]
+    public void TryParseArguments_With_PreloadMimeKitUtils()
+    {
+        // Act
+        var result = WireMockServerSettingsParser.TryParseArguments(new[]
+        {
+            "--PreloadMimeKitUtils", "true"
+        }, null, out var settings);
+
+        // Assert
+        result.Should().BeTrue();
+        settings.Should().NotBeNull();
+        settings!.PreloadMimeKitUtils.Should().BeTrue();
+    }
+
+    [Fact]
+    public void TryParseArguments_With_PreloadProtoBufUtils()
+    {
+        // Act
+        var result = WireMockServerSettingsParser.TryParseArguments(new[]
+        {
+            "--PreloadProtoBufUtils", "true"
+        }, null, out var settings);
+
+        // Assert
+        result.Should().BeTrue();
+        settings.Should().NotBeNull();
+        settings!.PreloadProtoBufUtils.Should().BeTrue();
+    }
+
+    [Fact]
     public void TryParseArguments_With_ActivityTracingEnabled_ShouldParseOptions()
     {
         // Act

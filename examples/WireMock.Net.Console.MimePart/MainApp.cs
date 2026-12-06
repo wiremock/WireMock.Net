@@ -21,6 +21,8 @@ public static class MainApp
     {
         using var server = WireMockServer.Start(new WireMockServerSettings
         {
+            PreloadMimeKitUtils = true,
+
             Port = 9091,
             StartAdminInterface = true,
 

@@ -7,7 +7,7 @@ namespace WireMock.Net.Tests.Matchers;
 
 public class MimePartMatcherTests
 {
-    private static readonly IMimeKitUtils MimeKitUtils = new MimeKitUtils();
+    private static readonly MimeKitUtils MimeKitUtils = new();
 
     private const string TestMultiPart =
         """

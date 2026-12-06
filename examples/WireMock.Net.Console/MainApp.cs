@@ -286,6 +286,9 @@ namespace WireMock.Net.ConsoleApplication
 
             var server = WireMockServer.Start(new WireMockServerSettings
             {
+                PreloadMimeKitUtils = true,
+                PreloadProtoBufUtils = true,
+
                 StartAdminInterface = true,
                 Logger = new WireMockConsoleLogger(),
                 Port = 9091

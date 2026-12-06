@@ -2,12 +2,14 @@
 
 // This source file is based on mock4net by Alexandre Victoor which is licensed under the Apache 2.0 License.
 // For more details see 'mock4net/LICENSE.txt' and 'mock4net/readme.md' in this project root.
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using Stef.Validation;
+using WireMock.Http;
 using WireMock.Models;
+using WireMock.Models.Mime;
 using WireMock.Owin;
 using WireMock.Types;
 using WireMock.Util;
@@ -171,7 +173,8 @@ public class RequestMessage : IRequestMessage
         QueryIgnoreCase = new Dictionary<string, WireMockList<string>>(Query, StringComparer.OrdinalIgnoreCase);
 
         ClientCertificate = clientCertificate;
-        if (TypeLoader.TryLoadStaticInstance<IMimeKitUtils>(out var mimeKitUtils) && mimeKitUtils.TryGetMimeMessage(this, out var mimeMessage))
+
+        if (TryLoadBodyAsMimeMessage(out var mimeMessage))
         {
             BodyAsMimeMessage = mimeMessage;
         }
@@ -187,5 +190,32 @@ public class RequestMessage : IRequestMessage
 
         var query = !ignoreCase ? Query : new Dictionary<string, WireMockList<string>>(Query, StringComparer.OrdinalIgnoreCase);
         return query.TryGetValue(key, out var value) ? value : null;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetMultipartMimeHeader([NotNullWhen(true)] out WireMockList<string>? contentTypeHeader)
+    {
+        if (BodyData != null &&
+            Headers?.TryGetValue(HttpKnownHeaderNames.ContentType, out contentTypeHeader) == true &&
+            contentTypeHeader.Any(ct => ct.TrimStart().StartsWith("multipart/", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        contentTypeHeader = null;
+        return false;
+    }
+
+    private bool TryLoadBodyAsMimeMessage([NotNullWhen(true)] out IMimeMessageData? mimeMessage)
+    {
+        if (TryGetMultipartMimeHeader(out _) &&
+            TypeLoader.TryLoadStaticInstance<IMimeKitUtils>(out var mimeKitUtils) &&
+            mimeKitUtils.TryGetMimeMessage(this, out mimeMessage))
+        {
+            return true;
+        }
+
+        mimeMessage = null;
+        return false;
     }
 }
