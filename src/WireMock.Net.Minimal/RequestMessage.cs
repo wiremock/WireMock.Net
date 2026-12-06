@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using Stef.Validation;
 using WireMock.Http;
 using WireMock.Models;
+using WireMock.Models.Mime;
 using WireMock.Owin;
 using WireMock.Types;
 using WireMock.Util;
@@ -172,9 +173,8 @@ public class RequestMessage : IRequestMessage
         QueryIgnoreCase = new Dictionary<string, WireMockList<string>>(Query, StringComparer.OrdinalIgnoreCase);
 
         ClientCertificate = clientCertificate;
-        if (TryGetMultipartMimeHeader(out _) &&
-            TypeLoader.TryLoadStaticInstance<IMimeKitUtils>(out var mimeKitUtils) &&
-            mimeKitUtils.TryGetMimeMessage(this, out var mimeMessage))
+
+        if (TryLoadBodyAsMimeMessage(out var mimeMessage))
         {
             BodyAsMimeMessage = mimeMessage;
         }
@@ -203,6 +203,19 @@ public class RequestMessage : IRequestMessage
         }
 
         contentTypeHeader = null;
+        return false;
+    }
+
+    private bool TryLoadBodyAsMimeMessage([NotNullWhen(true)] out IMimeMessageData? mimeMessage)
+    {
+        if (TryGetMultipartMimeHeader(out _) &&
+            TypeLoader.TryLoadStaticInstance<IMimeKitUtils>(out var mimeKitUtils) &&
+            mimeKitUtils.TryGetMimeMessage(this, out mimeMessage))
+        {
+            return true;
+        }
+
+        mimeMessage = null;
         return false;
     }
 }

@@ -366,6 +366,18 @@ public partial class WireMockServer : IWireMockServer
         _settings.Logger.Info("By Stef Heyenrath (https://github.com/wiremock/WireMock.Net)");
         _settings.Logger.Debug("Server settings {0}", JsonConvert.SerializeObject(settings, Formatting.Indented));
 
+        if (settings.PreloadMimeKitUtils == true)
+        {
+            _settings.Logger.Info("Preloading MimeKitUtils");
+            TypeLoader.TryLoadStaticInstance<IMimeKitUtils>(out _);
+        }
+
+        if (settings.PreloadProtoBufUtils == true)
+        {
+            _settings.Logger.Info("Preloading ProtoBufUtils");
+            TypeLoader.TryLoadStaticInstance<IProtoBufUtils>(out _);
+        }
+
         HostUrlOptions urlOptions;
         if (settings.Urls != null)
         {

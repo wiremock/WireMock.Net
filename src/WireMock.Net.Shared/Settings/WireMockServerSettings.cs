@@ -64,6 +64,20 @@ public class WireMockServerSettings
     public bool? ReadStaticMappings { get; set; }
 
     /// <summary>
+    /// Preload MimeKit utilities during server startup.
+    /// Default is <c>false</c>. Set to <c>true</c> to improve performance for the first request with a multipart MIME body.
+    /// </summary>
+    [PublicAPI]
+    public bool? PreloadMimeKitUtils { get; set; }
+
+    /// <summary>
+    /// Preload ProtoBuf utilities during server startup.
+    /// Default is <c>false</c>. Set to <c>true</c> to improve performance for the first ProtoBuf request.
+    /// </summary>
+    [PublicAPI]
+    public bool? PreloadProtoBufUtils { get; set; }
+
+    /// <summary>
     /// Watch the static mapping files + folder for changes when running.
     /// </summary>
     [PublicAPI]
