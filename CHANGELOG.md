@@ -1,3 +1,7 @@
+# 2.36.0 (06 December 2026)
+- [#1554](https://github.com/wiremock/WireMock.Net/pull/1554) - Only load MimeKitUtils when request message is multipart [bug] contributed by [StefH](https://github.com/StefH)
+- [#1553](https://github.com/wiremock/WireMock.Net/issues/1553) - First bodyless GET triggers an assembly scan for the MIME plugin [bug]
+
 # 2.35.0 (27 November 2026)
 - [#1552](https://github.com/wiremock/WireMock.Net/pull/1552) - Upgrade NJsonSchema.Extensions &amp; NSwag.Core [dependencies] contributed by [StefH](https://github.com/StefH)
 
