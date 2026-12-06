@@ -51,7 +51,8 @@ internal class MimeKitUtils : IMimeKitUtils
 
         var fixedBytes = PrependContentTypeHeader(bytes, contentTypeHeader[0]);
 
-        mimeMessageData = LoadFromStream(new MemoryStream(fixedBytes));
+        using var stream = new MemoryStream(fixedBytes);
+        mimeMessageData = LoadFromStream(stream);
         return true;
     }
 
