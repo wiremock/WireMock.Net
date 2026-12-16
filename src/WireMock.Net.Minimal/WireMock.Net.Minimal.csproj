@@ -42,7 +42,7 @@
         <PackageReference Include="NSwag.Core" Version="14.8.0" />
         <PackageReference Include="SimMetrics.Net" Version="1.0.5" />
         <PackageReference Include="TinyMapper.Signed" Version="4.0.0" />
-        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
         <PackageReference Include="Scriban.Signed" Version="7.6.1" />
     </ItemGroup>
 
