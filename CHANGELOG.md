@@ -1,3 +1,6 @@
+# 2.37.0 (17 December 2026)
+- [#1555](https://github.com/wiremock/WireMock.Net/pull/1555) - Update dependencies [dependencies] contributed by [StefH](https://github.com/StefH)
+
 # 2.36.0 (06 December 2026)
 - [#1554](https://github.com/wiremock/WireMock.Net/pull/1554) - Only load MimeKitUtils when request message is multipart [bug] contributed by [StefH](https://github.com/StefH)
 - [#1553](https://github.com/wiremock/WireMock.Net/issues/1553) - First bodyless GET triggers an assembly scan for the MIME plugin [bug]
@@ -211,7 +214,6 @@
 - [#1377](https://github.com/wiremock/WireMock.Net/pull/1377) - Check if the path is valid when using WithPath(...) [feature] contributed by [StefH](https://github.com/StefH)
 - [#1380](https://github.com/wiremock/WireMock.Net/pull/1380) - Add WireMock.Net.xUnit.v3 project [feature] contributed by [StefH](https://github.com/StefH)
 - [#1364](https://github.com/wiremock/WireMock.Net/issues/1364) - Choosing examples from open api specification for responses. [feature]
-- [#1376](https://github.com/wiremock/WireMock.Net/issues/1376) - AdminApiMappingBuilder `WithPath` should add the starting `/` if missing [feature]
 - [#1379](https://github.com/wiremock/WireMock.Net/issues/1379) - xUnit v3 [feature]
 
 # 1.15.0 (22 October 2025)
