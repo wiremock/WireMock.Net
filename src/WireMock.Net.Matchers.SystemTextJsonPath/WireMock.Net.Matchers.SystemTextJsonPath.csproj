@@ -39,4 +39,9 @@
         <PackageReference Include="JsonPath.Net" Version="2.2.0" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- CVE -->
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    </ItemGroup>
+
 </Project>

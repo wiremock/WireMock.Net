@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <Description>Minimal version from the lightweight Http Mocking Server for .NET</Description>
         <AssemblyTitle>WireMock.Net.Minimal</AssemblyTitle>
@@ -42,8 +42,16 @@
         <PackageReference Include="NSwag.Core" Version="14.8.0" />
         <PackageReference Include="SimMetrics.Net" Version="1.0.5" />
         <PackageReference Include="TinyMapper.Signed" Version="4.0.0" />
-        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
         <PackageReference Include="Scriban.Signed" Version="7.6.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- CVE (via Scriban.Signed) -->
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
+
+        <!-- CVE (via Microsoft.IdentityModel.Protocols.OpenIdConnect)-->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>
@@ -59,6 +67,7 @@
     <ItemGroup Condition=" '$(TargetFramework)' == 'netstandard2.0'">
         <PackageReference Include="Microsoft.AspNetCore" Version="2.3.14" />
         <PackageReference Include="Microsoft.AspNetCore.Server.Kestrel" Version="2.3.14" />
+        <PackageReference Include="Microsoft.AspNetCore.Server.Kestrel.Core" Version="2.3.14" />
         <PackageReference Include="Required" Version="1.0.0" PrivateAssets="all" />
     </ItemGroup>
 

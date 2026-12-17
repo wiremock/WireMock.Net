@@ -50,6 +50,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- CVE (for .NET 8) -->
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\WireMock.Net.RestClient\WireMock.Net.RestClient.csproj" />
     </ItemGroup>
 
