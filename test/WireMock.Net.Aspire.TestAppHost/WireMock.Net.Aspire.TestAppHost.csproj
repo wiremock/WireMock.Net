@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <!-- The .NET 8 AppHost still needs the Aspire 13 SDK to supply its orchestration dependencies. -->
     <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
 
     <PropertyGroup>
@@ -12,6 +13,7 @@
         <AssemblyOriginatorKeyFile>../../src/WireMock.Net/WireMock.Net.snk</AssemblyOriginatorKeyFile>
         <PublicSign Condition=" '$(OS)' != 'Windows_NT' ">true</PublicSign>
         <_AspireUseSdkPickBestRid>false</_AspireUseSdkPickBestRid>
+        <AspireUseCliBundle Condition=" '$(TargetFramework)' == 'net10.0' ">true</AspireUseCliBundle>
     </PropertyGroup>
 
     <ItemGroup>
@@ -20,7 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" />
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" Condition=" '$(TargetFramework)' == 'net8.0' " />
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" Condition=" '$(TargetFramework)' == 'net10.0' " />
     </ItemGroup>
 
     <ItemGroup>

@@ -11,6 +11,15 @@ public class IntegrationTests
 {
     private record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary);
 
+    [Fact]
+    public async Task TestAppHostContainsWireMockResource()
+    {
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<WireMock_Net_Aspire_TestAppHost>(cancellationToken: TestContext.Current.CancellationToken);
+
+        builder.Resources.OfType<WireMockServerResource>()
+            .Should().ContainSingle(resource => resource.Name == "wiremock-service");
+    }
+
     [DockerIsRunningInLinuxContainerModeFact]
     public async Task StartAppHostWithWireMockAndCreateHttpClientToCallTheMockedWeatherForecastEndpoint()
     {
