@@ -1,6 +1,7 @@
 name: Run Tests
 
-on: 
+on:
+  workflow_dispatch:
   pull_request:
     branches:
       - '**'
@@ -73,13 +74,17 @@ jobs:
         distribution: temurin
         java-version: '17'
 
-    - name: Install .NET coverage and SonarScanner tools
+    - name: Install .NET coverage tool
       run: |
-        dotnet tool install --global dotnet-sonarscanner
         dotnet tool install --global dotnet-coverage
         echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
+    - name: Install SonarScanner
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      run: dotnet tool install --global dotnet-sonarscanner
+
     - name: Begin analysis on SonarCloud
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -147,6 +152,7 @@ jobs:
       run: dotnet coverage merge **/wiremock-coverage-*.xml --output ./test/wiremock-coverage.xml --output-format xml
 
     - name: End analysis on SonarCloud
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
