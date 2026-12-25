@@ -1,4 +1,4 @@
-# 2.37.0 (17 December 2026)
-- #1555 Update dependencies [dependencies]
+# 2.38.0 (22 December 2026)
+- #1559 Update Aspire and YamlDotNet to latest to fix security issues [security]
 
 The full release notes can be found here: https://github.com/wiremock/WireMock.Net/blob/master/CHANGELOG.md
