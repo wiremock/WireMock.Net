@@ -131,6 +131,7 @@ See [WireMock.Net.Testcontainers](https://wiremock.org/dotnet/using-wiremock-net
 
 ### Unit/Integration Testing using an an Aspire Distributed Application
 See [WireMock.Net.Aspire](https://wiremock.org/dotnet/using-wiremock-net-Aspire) on how to use WireMock.Net as an Aspire Hosted application to do Unit/Integration testing.
+The .NET 10 integration uses Aspire 17 and requires a compatible Aspire CLI for orchestration. The .NET 8 integration continues to use Aspire 13, the latest version supporting .NET 8.
 
 ### As a dotnet tool
 It's simple to install WireMock.Net as (global) dotnet tool, see [dotnet tool](https://wiremock.org/dotnet/wiremock-as-dotnet-tool).

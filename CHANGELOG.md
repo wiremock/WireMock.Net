@@ -1,3 +1,6 @@
+# 2.38.0 (22 December 2026)
+- [#1559](https://github.com/wiremock/WireMock.Net/pull/1559) - Update Aspire and YamlDotNet to latest to fix security issues [security] contributed by [StefH](https://github.com/StefH)
+
 # 2.37.0 (17 December 2026)
 - [#1555](https://github.com/wiremock/WireMock.Net/pull/1555) - Update dependencies [dependencies] contributed by [StefH](https://github.com/StefH)
 
