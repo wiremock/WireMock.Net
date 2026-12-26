@@ -661,14 +661,16 @@ public partial class WireMockServerTests(ITestOutputHelper testOutputHelper)
         server.Stop();
     }
 
-    [Fact]
+    [CulturedFact(["en-US", "tr-TR"])]
     public async Task WireMockServer_Using_JsonMapping_And_CustomMatcher_WithCorrectParams_ShouldMatch()
     {
         // Arrange
-        var settings = new WireMockServerSettings();
-        settings.WatchStaticMappings = true;
-        settings.WatchStaticMappingsInSubdirectories = true;
-        settings.CustomMatcherMappings = new Dictionary<string, Func<MatcherModel, IMatcher>>();
+        var settings = new WireMockServerSettings
+        {
+            WatchStaticMappings = true,
+            WatchStaticMappingsInSubdirectories = true,
+            CustomMatcherMappings = new Dictionary<string, Func<MatcherModel, IMatcher>>()
+        };
         settings.CustomMatcherMappings[nameof(CustomPathParamMatcher)] = matcherModel =>
         {
             var matcherParams = JsonConvert.DeserializeObject<CustomPathParamMatcherModel>((string)matcherModel.Pattern!)!;

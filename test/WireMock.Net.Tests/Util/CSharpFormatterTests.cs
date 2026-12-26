@@ -91,12 +91,13 @@ public class CSharpFormatterTests
         result.Should().Be(expectedOutput);
     }
 
-    [Fact]
+    [CulturedFact(["en-US", "tr-TR"])]
     public void ConvertJsonToAnonymousObjectDefinition_ShouldReturn_ValidObject_WhenJsonInputIsValid()
     {
         // Arrange
         var jObject = new JObject
         (
+            new JProperty("Test", true),
             new JProperty("Name", "John Smith"),
             new JProperty("Age", 25.1f),
             new JProperty("Gender", "Male"),
@@ -108,7 +109,7 @@ public class CSharpFormatterTests
                 new JProperty("Zip", "90001")
             )
         ));
-        var expectedOutput = "new\r\n{\r\n    Name = \"John Smith\",\r\n    Age = 25.1,\r\n    Gender = \"Male\",\r\n    address = new\r\n    {\r\n        Street = \"123 Main St\",\r\n        City = \"Anytown\",\r\n        State = \"CA\",\r\n        Zip = \"90001\"\r\n    }\r\n}";
+        var expectedOutput = "new\r\n{\r\n    Test = true,\r\n    Name = \"John Smith\",\r\n    Age = 25.1,\r\n    Gender = \"Male\",\r\n    address = new\r\n    {\r\n        Street = \"123 Main St\",\r\n        City = \"Anytown\",\r\n        State = \"CA\",\r\n        Zip = \"90001\"\r\n    }\r\n}";
 
         // Action
         var result = CSharpFormatter.ConvertJsonToAnonymousObjectDefinition(jObject);

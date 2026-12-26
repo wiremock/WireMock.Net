@@ -114,6 +114,6 @@ public class CustomPathParamMatcher : IStringMatcher
             path = path.Substring(0, queryParamsIndex);
         }
 
-        return path.Trim().Trim('/').ToLower().Split('/');
+        return path.Trim().Trim('/').ToLowerInvariant().Split('/');
     }
 }
