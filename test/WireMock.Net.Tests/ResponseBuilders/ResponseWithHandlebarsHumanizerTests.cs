@@ -3,7 +3,6 @@
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Newtonsoft.Json.Linq;
-
 using WireMock.Handlers;
 using WireMock.Models;
 using WireMock.ResponseBuilders;
@@ -28,8 +27,8 @@ public class ResponseWithHandlebarsHumanizerTests
         _settings.FileSystemHandler = filesystemHandlerMock.Object;
     }
 
-    [Fact]
-    public async Task Response_ProvideResponseAsync_Handlebars_Humanizer()
+    [CulturedFact(["en-US"])]
+    public async Task Response_ProvideResponseAsync_Handlebars_Humanizer_for_enUS()
     {
         // Assign
         var request = new RequestMessage(new UrlDetails("http://localhost:1234"), "GET", ClientIp);
@@ -45,8 +44,28 @@ public class ResponseWithHandlebarsHumanizerTests
         var response = await responseBuilder.ProvideResponseAsync(_mappingMock.Object, Mock.Of<HttpContext>(), request, _settings);
 
         // Assert
-        JObject j = JObject.FromObject(response.Message.BodyData.BodyAsJson);
-        j["Text"].Value<string>().Should().Be("Pascal case input string is turned into sentence");
+        JObject j = JObject.FromObject(response.Message!.BodyData!.BodyAsJson!);
+        j["Text"]!.Value<string>().Should().Be("Pascal case input string is turned into sentence");
+    }
+
+    [CulturedFact(["tr-TR"])]
+    public async Task Response_ProvideResponseAsync_Handlebars_Humanizer_for_trTR()
+    {
+        // Assign
+        var request = new RequestMessage(new UrlDetails("http://localhost:1234"), "GET", ClientIp);
+
+        var responseBuilder = Response.Create()
+            .WithBodyAsJson(new
+            {
+                Text = string.Format("{{{{[Humanizer.Humanize] \"{0}\" }}}}", "PascalCaseInputStringIsTurnedIntoSentence")
+            })
+            .WithTransformer();
+
+        // Act
+        var response = await responseBuilder.ProvideResponseAsync(_mappingMock.Object, Mock.Of<HttpContext>(), request, _settings);
+
+        // Assert
+        JObject j = JObject.FromObject(response.Message!.BodyData!.BodyAsJson!);
+        j["Text"]!.Value<string>().Should().Be("Pascal case ınput string ıs turned ınto sentence");
     }
 }
-
