@@ -81,7 +81,7 @@ public class RegexMatcher : IStringMatcher, IIgnoreCaseMatcher
         MatchBehaviour = matchBehaviour;
         MatchOperator = matchOperator;
 
-        var options = RegexOptions.Compiled | RegexOptions.Multiline;
+        var options = RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant;
 
         if (ignoreCase)
         {

@@ -35,6 +35,18 @@ public interface IWireMockAdminApi
     Task<string> GetHealthAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Get health status.
+    /// </summary>
+    /// <param name="cancellationToken">The optional cancellationToken.</param>
+    /// <returns>
+    /// Returns a <see cref="Response{T}"/> with HttpStatusCode <c>200</c> and a value <c>Healthy</c> to indicate that WireMock.Net is healthy.
+    /// Else it returns a <see cref="Response{T}"/> with a different HttpStatusCode.
+    /// </returns>
+    [Get("health")]
+    [AllowAnyStatusCode]
+    Task<Response<string>> GetHealthAsyncV2(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Get the settings.
     /// </summary>
     /// <returns>SettingsModel</returns>
