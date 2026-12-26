@@ -1,7 +1,10 @@
 // Copyright © WireMock.Net
 
+using System.Data.Common;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using RestEase;
 using Stef.Validation;
 using WireMock.Admin.Mappings;
 using WireMock.Admin.Requests;
@@ -59,13 +62,26 @@ public static class WireMockAdminApiExtensions
         var retries = 0;
         var waitTime = InitialWaitingTimeInMilliSeconds;
         var totalWaitTime = waitTime;
-        var isHealthy = await IsHealthyAsync(adminApi, cancellationToken);
-        while (!isHealthy && retries < maxRetries && !cancellationToken.IsCancellationRequested)
+        bool isHealthy = false;
+
+        while (!isHealthy && retries <= maxRetries && !cancellationToken.IsCancellationRequested)
         {
+            var statusCode = await IsHealthyAsync(adminApi, cancellationToken);
+            isHealthy = statusCode == HttpStatusCode.OK;
+
+            if (isHealthy)
+            {
+                return;
+            }
+
+            if (statusCode == HttpStatusCode.Unauthorized)
+            {
+                throw new InvalidOperationException($"The /__admin/health endpoint did not return '{HealthStatusHealthy}'. Please check your credentials.");
+            }
+
             waitTime = (int)(InitialWaitingTimeInMilliSeconds * Math.Pow(2, retries));
             await Task.Delay(waitTime, cancellationToken);
-            isHealthy = await IsHealthyAsync(adminApi, cancellationToken);
-
+            
             retries++;
             totalWaitTime += waitTime;
         }
@@ -91,16 +107,23 @@ public static class WireMockAdminApiExtensions
         return adminApi.FindRequestsAsync(requestModel, cancellationToken);
     }
 
-    private static async Task<bool> IsHealthyAsync(IWireMockAdminApi adminApi, CancellationToken cancellationToken)
+    private static async Task<HttpStatusCode> IsHealthyAsync(IWireMockAdminApi adminApi, CancellationToken cancellationToken)
     {
         try
         {
-            var status = await adminApi.GetHealthAsync(cancellationToken);
-            return string.Equals(status, HealthStatusHealthy, StringComparison.OrdinalIgnoreCase);
+            var response = await adminApi.GetHealthAsyncV2(cancellationToken);
+            using var responseMessage = response.ResponseMessage;
+
+            if (responseMessage.StatusCode == HttpStatusCode.OK && string.Equals(response.StringContent, HealthStatusHealthy, StringComparison.OrdinalIgnoreCase))
+            {
+                return HttpStatusCode.OK;
+            }
+
+            return responseMessage.StatusCode;
         }
         catch
         {
-            return false;
+            return HttpStatusCode.ServiceUnavailable;
         }
     }
 }

@@ -4,7 +4,6 @@ using System.Net.Http;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Moq;
-
 using RestEase;
 using WireMock.Admin.Mappings;
 using WireMock.Client;
@@ -16,8 +15,18 @@ namespace WireMock.Net.Tests.AdminApi;
 
 public partial class WireMockAdminApiTests
 {
-    public static string RemoveLineContainingUpdatedAt(string text)
+    private static string ReplaceLineEndings(string text)
     {
+#if NET6_0_OR_GREATER
+        return text.ReplaceLineEndings();
+#else
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\r\n|\n\r|\n|\r", Environment.NewLine);
+#endif
+    }
+
+    private static string SanitizeText(string text)
+    {
+        text = ReplaceLineEndings(text);
         var lines = text.Split([Environment.NewLine], StringSplitOptions.None);
         var filteredLines = lines.Where(line => !line.Contains("\"UpdatedAt\": "));
         return string.Join(Environment.NewLine, filteredLines);
@@ -43,7 +52,7 @@ public partial class WireMockAdminApiTests
 
         // Assert
         var mapping = await httpClient.GetStringAsync($"/__admin/mappings/{guid}", cancelationToken);
-        mapping = RemoveLineContainingUpdatedAt(mapping);
+        mapping = SanitizeText(mapping);
         mapping.Should().Be(mappingsJson);
     }
 

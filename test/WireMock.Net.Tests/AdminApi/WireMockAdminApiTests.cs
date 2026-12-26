@@ -41,8 +41,8 @@ public partial class WireMockAdminApiTests
         VerifyNewtonsoftJson.Enable(VerifySettings);
     }
 
-    [Fact]
-    public async Task IWireMockAdminApi_WaitForHealthAsync_AndCall_GetHealthAsync_OK()
+    [CulturedFact(["en-US", "tr-TR"])]
+    public async Task IWireMockAdminApi_WithBasicAuth_And_Valid_Credentials_WaitForHealthAsync_AndCall_GetHealthAsync_OK()
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -63,10 +63,17 @@ public partial class WireMockAdminApiTests
         // Act 2
         var status = await api.GetHealthAsync(cancellationToken);
         status.Should().Be("Healthy");
+
+        // Act 3
+        var response = await api.GetHealthAsyncV2(cancellationToken);
+        response.Should().NotBeNull();
+        using var responseMessage = response.ResponseMessage;
+        responseMessage.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.StringContent.Should().Be("Healthy");
     }
 
     [Fact]
-    public async Task IWireMockAdminApi_WaitForHealthAsync_AndCall_GetHealthAsync_ThrowsException()
+    public async Task IWireMockAdminApi_WithBasicAuth_And_Missing_Credentials_WaitForHealthAsync_AndCall_GetHealthAsync_ThrowsException()
     {
         // Arrange
         var server = WireMockServer.Start(w =>
@@ -77,6 +84,25 @@ public partial class WireMockAdminApiTests
         });
 
         var api = RestClient.For<IWireMockAdminApi>(server.Urls[0]);
+
+        // Act
+        Func<Task> act = () => api.WaitForHealthAsync(maxRetries: 3, cancellationToken: TestContext.Current.CancellationToken);
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task IWireMockAdminApi_WithBasicAuth_And_Invalid_Credentials_WaitForHealthAsync_AndCall_GetHealthAsync_ThrowsException()
+    {
+        // Arrange
+        var server = WireMockServer.Start(w =>
+        {
+            w.StartAdminInterface = true;
+            w.AdminUsername = $"username_{Guid.NewGuid()}";
+            w.AdminPassword = $"password_{Guid.NewGuid()}";
+        });
+
+        var api = RestClient.For<IWireMockAdminApi>(server.Urls[0])
+            .WithAuthorization("not-a-valid-username", "not-a-valid-password");
 
         // Act
         Func<Task> act = () => api.WaitForHealthAsync(maxRetries: 3, cancellationToken: TestContext.Current.CancellationToken);
