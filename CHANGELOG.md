@@ -1,3 +1,10 @@
+# 2.39.0 (27 December 2026)
+- [#1562](https://github.com/wiremock/WireMock.Net/pull/1562) - Fix #1561: Listen on the port assigned by IIS on .NET 10 [bug] contributed by [m3tinbekar](https://github.com/m3tinbekar)
+- [#1565](https://github.com/wiremock/WireMock.Net/pull/1565) - Fix Basic Authentication for Turkish regional settings [bug] contributed by [StefH](https://github.com/StefH)
+- [#1568](https://github.com/wiremock/WireMock.Net/pull/1568) - Added a timeout to some Regular expressions [feature] contributed by [StefH](https://github.com/StefH)
+- [#1561](https://github.com/wiremock/WireMock.Net/issues/1561) - .NET 10: port assigned by IIS is ignored, so out-of-process hosting fails with 502.5 (regression in 2.30.0) [bug]
+- [#1564](https://github.com/wiremock/WireMock.Net/issues/1564) - Basic authentication and IgnoreCase matchers fail under Turkish regional settings (the 7 test failures from #1562) [bug]
+
 # 2.38.0 (22 December 2026)
 - [#1559](https://github.com/wiremock/WireMock.Net/pull/1559) - Update Aspire and YamlDotNet to latest to fix security issues [security] contributed by [StefH](https://github.com/StefH)
 
