@@ -1,6 +1,5 @@
 // Copyright © WireMock.Net
 
-using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Protocols;
@@ -32,29 +31,18 @@ public class AzureADAuthenticationRegexTests
         Assert.Equal(!expected, result.Exception != null);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("tr-TR")]
-    public void IsMatch_RemovesBearerPrefixesInCurrentCulture(string cultureName)
+    [CulturedFact(["", "tr-TR"])]
+    public void IsMatch_RemovesBearerPrefixesInCurrentCulture()
     {
-        var originalCulture = CultureInfo.CurrentCulture;
-        try
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
-            var handler = new IssuerValidatingTokenHandler("https://sts.windows.net/01234567-89ab-cdef-0123-456789abcdef/");
-            var manager = new Mock<IConfigurationManager<OpenIdConnectConfiguration>>();
-            manager.Setup(m => m.GetConfigurationAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new OpenIdConnectConfiguration());
-            var sut = new AzureADAuthenticationMatcher(handler, manager.Object, "01234567-89ab-cdef-0123-456789abcdef", "audience");
+        var handler = new IssuerValidatingTokenHandler("https://sts.windows.net/01234567-89ab-cdef-0123-456789abcdef/");
+        var manager = new Mock<IConfigurationManager<OpenIdConnectConfiguration>>();
+        manager.Setup(m => m.GetConfigurationAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new OpenIdConnectConfiguration());
+        var sut = new AzureADAuthenticationMatcher(handler, manager.Object, "01234567-89ab-cdef-0123-456789abcdef", "audience");
 
-            var result = sut.IsMatch("bEaReR token");
+        var result = sut.IsMatch("bEaReR token");
 
-            Assert.Equal("token", handler.Token);
-            Assert.Equal(1.0, result.Score);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = originalCulture;
-        }
+        Assert.Equal("token", handler.Token);
+        Assert.Equal(1.0, result.Score);
     }
 
     private sealed class IssuerValidatingTokenHandler(string issuer) : JwtSecurityTokenHandler
