@@ -4,13 +4,23 @@ using System.Text.RegularExpressions;
 using HandlebarsDotNet;
 using HandlebarsDotNet.Helpers.Extensions;
 using Stef.Validation;
+using WireMock.Constants;
 using WireMock.Handlers;
 
 namespace WireMock.Transformers.Handlebars;
 
-internal class HandlebarsContext : IHandlebarsContext
+internal partial class HandlebarsContext : IHandlebarsContext
 {
-    private static readonly Regex _tryEvaluateRegex = new(@"\{\{.*?\}\}", RegexOptions.Compiled);
+    private const string TryEvaluatePattern = @"\{\{.*?\}\}";
+
+#if NET8_0_OR_GREATER
+    [GeneratedRegex(TryEvaluatePattern, RegexOptions.None, RegexConstants.DefaultTimeoutMilliseconds)]
+    private static partial Regex TryEvaluateRegex();
+#else
+    private static readonly Regex TryEvaluateExpression = new(TryEvaluatePattern, RegexOptions.Compiled, RegexConstants.DefaultTimeout);
+
+    private static Regex TryEvaluateRegex() => TryEvaluateExpression;
+#endif
 
     public IHandlebars Handlebars { get; }
 
@@ -31,7 +41,7 @@ internal class HandlebarsContext : IHandlebarsContext
     public object? ParseAndEvaluate(string text, object model)
     {
         // Only try to evaluate if the text matches the pattern `{{ xxx }}` exactly once.
-        if (_tryEvaluateRegex.Matches(text).Count == 1 && Handlebars.TryEvaluate(text, model, out var result) && result is not UndefinedBindingResult)
+        if (TryEvaluateRegex().Matches(text).Count == 1 && Handlebars.TryEvaluate(text, model, out var result) && result is not UndefinedBindingResult)
         {
             return result;
         }

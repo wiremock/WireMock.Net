@@ -3,14 +3,26 @@
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
+using WireMock.Constants;
 
 namespace WireMock.Util;
 
 /// <summary>
 /// Based on https://github.com/tmenier/Flurl/blob/129565361e135e639f1d44a35a78aea4302ac6ca/src/Flurl.Http/HttpStatusRangeParser.cs
 /// </summary>
-internal static class HttpStatusRangeParser
+internal static partial class HttpStatusRangeParser
 {
+    private const string WildcardPattern = "[*xX]";
+
+#if NET8_0_OR_GREATER
+    [GeneratedRegex(WildcardPattern, RegexOptions.None, RegexConstants.DefaultTimeoutMilliseconds)]
+    private static partial Regex WildcardRegex();
+#else
+    private static readonly Regex WildcardExpression = new(WildcardPattern, RegexOptions.Compiled, RegexConstants.DefaultTimeout);
+
+    private static Regex WildcardRegex() => WildcardExpression;
+#endif
+
     /// <summary>
     /// Determines whether the specified pattern is match.
     /// </summary>
@@ -68,8 +80,8 @@ internal static class HttpStatusRangeParser
 
             bool valid =
                 bounds.Length <= 2 &&
-                int.TryParse(Regex.Replace(bounds.First().Trim(), "[*xX]", "0"), out lower) &&
-                int.TryParse(Regex.Replace(bounds.Last().Trim(), "[*xX]", "9"), out upper);
+                int.TryParse(WildcardRegex().Replace(bounds.First().Trim(), "0"), out lower) &&
+                int.TryParse(WildcardRegex().Replace(bounds.Last().Trim(), "9"), out upper);
 
             if (!valid)
             {
