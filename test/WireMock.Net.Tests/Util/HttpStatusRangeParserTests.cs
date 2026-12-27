@@ -26,6 +26,11 @@ public class HttpStatusRangeParserTests
     [InlineData("4XX", 499, true)]
     [InlineData("4XX", 500, false)]
 
+    [InlineData("4x*-5X*", 399, false)]
+    [InlineData("4x*-5X*", 400, true)]
+    [InlineData("4x*-5X*", 599, true)]
+    [InlineData("4x*-5X*", 600, false)]
+
     [InlineData("400-499", 399, false)]
     [InlineData("400-499", 400, true)]
     [InlineData("400-499", 499, true)]

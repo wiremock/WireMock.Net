@@ -1,6 +1,7 @@
 // Copyright © WireMock.Net
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.RegularExpressions;
 using AnyOfTypes;
@@ -19,10 +20,24 @@ namespace WireMock.Authentication;
 /// https://stackoverflow.com/questions/38684865/validation-of-an-azure-ad-bearer-token-in-a-console-application
 /// https://github.com/AzureAD/microsoft-identity-web/blob/36fb5f555638787823a89e89c67f17d6a10006ed/tools/CrossPlatformValidator/CrossPlatformValidation/CrossPlatformValidation/RequestValidator.cs#L42
 /// </summary>
-internal class AzureADAuthenticationMatcher : IStringMatcher
+internal partial class AzureADAuthenticationMatcher : IStringMatcher
 {
     private const string BearerPrefix = "Bearer ";
-    private static readonly Regex ExtractTenantIdRegex = new(@"https:\/\/(?:sts\.windows\.net|login\.microsoftonline\.com)\/([a-z0-9-]{36}|[a-zA-Z0-9\.]+)/", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private const string TenantIdPattern = @"https:\/\/(?:sts\.windows\.net|login\.microsoftonline\.com)\/([a-z0-9-]{36}|[a-zA-Z0-9\.]+)/";
+    private static readonly Regex ExtractTenantIdRegex =
+#if NET8_0_OR_GREATER
+        CultureInfo.CurrentCulture.Equals(CultureInfo.InvariantCulture) ? GeneratedTenantIdRegex() :
+#endif
+        new Regex(TenantIdPattern, RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexConstants.DefaultTimeout);
+
+#if NET8_0_OR_GREATER
+    // Generated case-insensitive expressions use invariant casing; retain current-culture behavior otherwise.
+    [GeneratedRegex(TenantIdPattern, RegexOptions.IgnoreCase, RegexConstants.DefaultTimeoutMilliseconds)]
+    private static partial Regex GeneratedTenantIdRegex();
+
+    [GeneratedRegex(BearerPrefix, RegexOptions.IgnoreCase, RegexConstants.DefaultTimeoutMilliseconds)]
+    private static partial Regex GeneratedBearerPrefixRegex();
+#endif
 
     private readonly JwtSecurityTokenHandler _jwtSecurityTokenHandler;
     private readonly IConfigurationManager<OpenIdConnectConfiguration> _configurationManager;
@@ -55,7 +70,11 @@ internal class AzureADAuthenticationMatcher : IStringMatcher
             return MatchResult.From(Name);
         }
 
-        var token = Regex.Replace(input, BearerPrefix, string.Empty, RegexOptions.IgnoreCase, RegexConstants.DefaultTimeout);
+        var token =
+#if NET8_0_OR_GREATER
+            CultureInfo.CurrentCulture.Equals(CultureInfo.InvariantCulture) ? GeneratedBearerPrefixRegex().Replace(input, string.Empty) :
+#endif
+            Regex.Replace(input, BearerPrefix, string.Empty, RegexOptions.IgnoreCase, RegexConstants.DefaultTimeout);
 
         try
         {
