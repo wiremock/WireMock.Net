@@ -62,8 +62,19 @@ internal partial class AspNetCoreSelfHost
             ContentRootPath = string.IsNullOrEmpty(AppContext.BaseDirectory) ? Directory.GetCurrentDirectory() : null
         });
 
+        // When IIS starts the application (out-of-process), CreateBuilder stores the port which IIS assigned in these two settings.
+        var hostingUrls = builder.Configuration[WebHostDefaults.ServerUrlsKey];
+        var preferHostingUrls = builder.Configuration[WebHostDefaults.PreferHostingUrlsKey];
+
         builder.Configuration.Sources.Clear();
         builder.Configuration.AddEnvironmentVariables();
+
+        if (bool.TryParse(preferHostingUrls, out var useHostingUrls) && useHostingUrls)
+        {
+            builder.WebHost.UseSetting(WebHostDefaults.ServerUrlsKey, hostingUrls);
+            builder.WebHost.PreferHostingUrls(true);
+        }
+
         builder.Logging.ClearProviders();
         builder.Logging.AddProvider(new WireMockAspNetCoreLoggerProvider(_logger));
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
