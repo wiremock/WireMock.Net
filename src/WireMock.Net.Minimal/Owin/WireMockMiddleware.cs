@@ -134,7 +134,7 @@ internal class WireMockMiddleware(
 
             if (!targetMapping.IsAdminInterface && options.RequestProcessingDelay > TimeSpan.Zero)
             {
-                await Task.Delay(options.RequestProcessingDelay.Value).ConfigureAwait(false);
+                await Task.Delay(options.RequestProcessingDelay.Value, ctx.RequestAborted).ConfigureAwait(false);
             }
 
             var (theResponse, theOptionalNewMapping) = await targetMapping.ProvideResponseAsync(ctx, request).ConfigureAwait(false);
@@ -162,6 +162,10 @@ internal class WireMockMiddleware(
                 await SendToWebhooksAsync(targetMapping, request, response).ConfigureAwait(false);
             }
         }
+        catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
+        {
+            return;
+        }
         catch (Exception ex)
         {
             options.Logger.Error($"Providing a Response for Mapping '{result.Match?.Mapping.Guid}' failed. HttpStatusCode set to 500. Exception: {ex}");
@@ -179,16 +183,19 @@ internal class WireMockMiddleware(
 
             logger.LogRequestAndResponse(logRequest, request, response, result.Match, result.Partial, activity);
 
-            try
+            if (!ctx.RequestAborted.IsCancellationRequested)
             {
-                await responseMapper.MapAsync(response, ctx.Response).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                options.Logger.Error("HttpStatusCode set to 404 : No matching mapping found", ex);
+                try
+                {
+                    await responseMapper.MapAsync(response, ctx.Response).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    options.Logger.Error("HttpStatusCode set to 404 : No matching mapping found", ex);
 
-                var notFoundResponse = responseMessageBuilder.Create(HttpStatusCode.NotFound, WireMockConstants.NoMatchingFound);
-                await responseMapper.MapAsync(notFoundResponse, ctx.Response).ConfigureAwait(false);
+                    var notFoundResponse = responseMessageBuilder.Create(HttpStatusCode.NotFound, WireMockConstants.NoMatchingFound);
+                    await responseMapper.MapAsync(notFoundResponse, ctx.Response).ConfigureAwait(false);
+                }
             }
         }
     }

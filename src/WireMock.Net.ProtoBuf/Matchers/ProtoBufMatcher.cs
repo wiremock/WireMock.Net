@@ -105,6 +105,10 @@ public class ProtoBufMatcher : IProtoBufMatcher
         {
             return await ProtoBufToJsonConverter.ConvertAsync(request, cancellationToken);
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch
         {
             if (throwException)

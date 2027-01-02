@@ -32,6 +32,24 @@ public class ResponseWithCallbackTests
     }
 
     [Fact]
+    public async Task Response_ProvideResponse_WithDelay_RequestAborted_CancelsDelay()
+    {
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var context = new DefaultHttpContext
+        {
+            RequestAborted = cancellationTokenSource.Token
+        };
+        cancellationTokenSource.Cancel();
+
+        var request = new RequestMessage(new UrlDetails("http://localhost/test"), "GET", ClientIp);
+        var responseBuilder = Response.Create().WithDelay(TimeSpan.FromMinutes(1));
+
+        Func<Task> act = () => responseBuilder.ProvideResponseAsync(_mappingMock.Object, context, request, _settings);
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
     public async Task Response_ProvideResponse_WithBody_Func()
     {
         // Assign

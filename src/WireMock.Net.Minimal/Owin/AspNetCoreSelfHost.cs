@@ -270,7 +270,7 @@ internal partial class AspNetCoreSelfHost
         _cts.Cancel();
 
         IsStarted = false;
-        return _host.StopAsync();
+        return _host.StopAsync(CancellationToken.None);
     }
 
     private static string ReplaceHostWithLocalhost(string host)
