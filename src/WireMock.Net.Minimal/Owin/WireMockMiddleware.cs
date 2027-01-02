@@ -189,11 +189,7 @@ internal class WireMockMiddleware(
                 {
                     await responseMapper.MapAsync(response, ctx.Response).ConfigureAwait(false);
                 }
-                catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
-                {
-                    return;
-                }
-                catch (MappingNotFoundException ex)
+                catch (Exception ex)
                 {
                     options.Logger.Error("HttpStatusCode set to 404 : No matching mapping found", ex);
 
