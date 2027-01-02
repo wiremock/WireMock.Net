@@ -69,7 +69,7 @@ internal class OwinRequestMapper(IDateTimeUtils dateTimeUtils) : IOwinRequestMap
             headers,
             cookies,
             httpVersion,
-            await request.HttpContext.Connection.GetClientCertificateAsync()
+            await request.HttpContext.Connection.GetClientCertificateAsync(context.RequestAborted)
         )
         {
             DateTime = dateTimeUtils.UtcNow

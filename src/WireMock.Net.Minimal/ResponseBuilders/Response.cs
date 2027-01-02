@@ -195,7 +195,7 @@ public partial class Response : IResponseBuilder
 
         if (Delay != null)
         {
-            await Task.Delay(Delay.Value).ConfigureAwait(false);
+            await Task.Delay(Delay.Value, context.RequestAborted).ConfigureAwait(false);
         }
 
         if (ProxyAndRecordSettings != null && _httpClientForProxy != null)
@@ -265,7 +265,7 @@ public partial class Response : IResponseBuilder
             {
                 if (request.TryGetProtoBufMatcher(out var protoBufMatcher))
                 {
-                    var decoded = await protoBufMatcher.DecodeAsync(requestMessage.BodyData?.BodyAsBytes).ConfigureAwait(false);
+                    var decoded = await protoBufMatcher.DecodeAsync(requestMessage.BodyData?.BodyAsBytes, context.RequestAborted).ConfigureAwait(false);
                     if (decoded != null)
                     {
                         requestMessageImplementation.BodyAsJson = settings.DefaultJsonSerializer.ToJsonToken(decoded);

@@ -104,6 +104,24 @@ public class WireMockMiddlewareTests
     }
 
     [Fact]
+    public async Task WireMockMiddleware_Invoke_RequestAbortedDuringRequestProcessingDelay_DoesNotWriteResponse()
+    {
+        using var cancellationTokenSource = new CancellationTokenSource();
+        cancellationTokenSource.Cancel();
+
+        _contextMock.SetupGet(context => context.RequestAborted).Returns(cancellationTokenSource.Token);
+        _optionsMock.Object.RequestProcessingDelay = TimeSpan.FromMinutes(1);
+        _mappingMock.SetupGet(mapping => mapping.IsAdminInterface).Returns(false);
+
+        var result = new MappingMatcherResult(_mappingMock.Object, _requestMatchResultMock.Object);
+        _matcherMock.Setup(matcher => matcher.FindBestMatch(It.IsAny<RequestMessage>())).Returns((result, result));
+
+        await _sut.Invoke(_contextMock.Object);
+
+        _responseMapperMock.Verify(mapper => mapper.MapAsync(It.IsAny<ResponseMessage?>(), It.IsAny<HttpResponse>()), Times.Never);
+    }
+
+    [Fact]
     public async Task WireMockMiddleware_Invoke_NoMatch()
     {
         // Arrange
